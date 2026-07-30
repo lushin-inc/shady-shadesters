@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shades Day</title>
+
+<!-- ============================================================
+     TEXT MESSAGE PREVIEW
+     Image paths are relative on purpose, so this works wherever the
+     folder is published with no editing. If a preview still refuses
+     to show the big card, swap the two og.png paths below for the
+     full https:// address of that file.
+     ============================================================ -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shades Day">
+<meta property="og:title" content="Shades State Park Day">
+<meta property="og:description" content="Bingo card, fun facts, trail games, and how much farther. For June, Ellis and James.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shades State Park bingo card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og.png">
+<meta name="description" content="Bingo card, fun facts, trail games, and how much farther. For June, Ellis and James.">
+
+<meta name="theme-color" content="#f6f4ee">
+<meta name="apple-mobile-web-app-title" content="Shades Day">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root{
+    --ink:#243329;
+    --soft:#5c6f63;
+    --bg:#f6f4ee;
+    --card:#ffffff;
+    --amber1:#f59e0b; --amber2:#ea580c;
+    --teal1:#14b8a6;  --teal2:#0e7490;
+    --green1:#22c55e; --green2:#15803d;
+    --blue1:#3b82f6;  --blue2:#6d28d9;
+    --berry1:#ec4899; --berry2:#be185d;
+    --indigo1:#6366f1; --indigo2:#4338ca;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+  a{color:inherit}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:12px;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(246,244,238,.92);backdrop-filter:blur(8px);
+  }
+  .menu-btn{
+    width:44px;height:44px;border-radius:14px;background:var(--card);
+    box-shadow:0 2px 8px rgba(36,51,41,.10);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .menu-btn svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+  .topbar-title{font-size:16px;font-weight:600;color:var(--soft)}
+
+  /* ---------- Side nav ---------- */
+  .drawer-scrim{position:fixed;inset:0;background:rgba(36,51,41,.35);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+  .drawer{
+    position:fixed;top:0;left:0;bottom:0;width:290px;max-width:82vw;z-index:60;
+    background:var(--card);
+    padding:calc(20px + env(safe-area-inset-top)) 18px 20px;
+    transform:translateX(-105%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+    box-shadow:8px 0 32px rgba(36,51,41,.15);
+    display:flex;flex-direction:column;gap:6px;
+    border-radius:0 24px 24px 0;
+    overflow-y:auto;
+  }
+  body.nav-open .drawer{transform:translateX(0)}
+  body.nav-open .drawer-scrim{opacity:1;pointer-events:auto}
+  .drawer-head{font-size:14px;font-weight:600;color:var(--soft);padding:6px 10px 14px;letter-spacing:.02em}
+  .drawer a{
+    display:flex;align-items:center;gap:14px;
+    padding:15px 14px;border-radius:16px;
+    font-size:17px;font-weight:600;text-decoration:none;color:var(--ink);
+  }
+  .drawer a .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+  .drawer a.active{background:#eef2ec}
+
+  /* ---------- Views ---------- */
+  .view{display:none;padding:8px 16px 48px;max-width:640px;margin:0 auto}
+  .view.active{display:block}
+
+  .section-head{
+    border-radius:var(--radius);
+    padding:22px 22px 24px;color:#fff;margin-bottom:18px;
+  }
+  .section-head .eyebrow{font-size:14px;font-weight:500;opacity:.85;margin-bottom:4px}
+  .section-head h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .g-amber{background:linear-gradient(135deg,var(--amber1),var(--amber2));box-shadow:0 10px 28px -10px rgba(234,88,12,.5)}
+  .g-teal {background:linear-gradient(135deg,var(--teal1),var(--teal2));box-shadow:0 10px 28px -10px rgba(14,116,144,.5)}
+  .g-green{background:linear-gradient(135deg,var(--green1),var(--green2));box-shadow:0 10px 28px -10px rgba(21,128,61,.5)}
+  .g-blue {background:linear-gradient(135deg,var(--blue1),var(--blue2));box-shadow:0 10px 28px -10px rgba(109,40,217,.5)}
+  .g-berry{background:linear-gradient(135deg,var(--berry1),var(--berry2));box-shadow:0 10px 28px -10px rgba(190,24,93,.5)}
+  .g-indigo{background:linear-gradient(135deg,var(--indigo1),var(--indigo2));box-shadow:0 10px 28px -10px rgba(67,56,202,.5)}
+
+  /* ---------- Home hub ---------- */
+  #home .park-name{padding:10px 6px 22px}
+  #home .park-name .eyebrow{font-size:15px;font-weight:500;color:var(--soft)}
+  #home .park-name h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+  .hub{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hub a{
+    border-radius:var(--radius);padding:20px 18px;min-height:190px;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:8px;
+    color:#fff;text-decoration:none;
+  }
+  .hub a .tile-icon{width:44px;height:44px;margin-bottom:auto}
+  .hub a .tile-icon svg{width:100%;height:100%;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .hub a .tile-label{font-size:20px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+  .hub a.wide{grid-column:1 / -1;min-height:150px}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card);border-radius:var(--radius);
+    padding:20px;margin-bottom:14px;
+    box-shadow:0 2px 12px rgba(36,51,41,.06);
+  }
+  .card h2{font-size:18px;font-weight:700;margin-bottom:8px}
+  .card p{font-size:16px;line-height:1.55;color:var(--ink)}
+  .card p + p{margin-top:10px}
+  .card ul{list-style:none;margin-top:8px}
+  .card li{font-size:16px;line-height:1.5;padding:5px 0 5px 22px;position:relative}
+  .card li::before{content:"";position:absolute;left:4px;top:14px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.4}
+  .card a.link{font-weight:700;color:var(--indigo2);text-decoration:none;border-bottom:2px solid rgba(67,56,202,.25)}
+  .card.warn{border-left:6px solid var(--amber1)}
+  .card.warn h2{color:#b45309}
+  .fact{border-left:6px solid var(--teal1)}
+  .fact h2{color:var(--teal2)}
+
+  /* ---------- Bingo ---------- */
+  .milestones{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  .milestone{
+    display:flex;align-items:center;gap:14px;
+    background:var(--card);border-radius:18px;padding:14px 16px;
+    box-shadow:0 2px 10px rgba(36,51,41,.06);
+  }
+  .milestone .m-check{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    border:2.5px dashed #cbd5cd;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .milestone .m-check svg{width:18px;height:18px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .milestone.done .m-check{border:none;background:linear-gradient(135deg,var(--amber1),var(--amber2))}
+  .milestone.done .m-check svg{opacity:1}
+  .milestone .m-text{flex:1}
+  .milestone .m-goal{font-size:13px;font-weight:600;color:var(--soft)}
+  .milestone .m-prize{font-size:17px;font-weight:700}
+  .milestone.done .m-prize{color:#b45309}
+  .milestone .m-count{font-size:13px;font-weight:700;color:var(--soft);background:#f0ede4;border-radius:999px;padding:4px 10px}
+  .milestone.done .m-count{background:#fef3c7;color:#b45309}
+
+  .bingo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .cell{
+    aspect-ratio:1;border-radius:14px;background:var(--card);
+    box-shadow:0 2px 8px rgba(36,51,41,.07);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:4px 2px;position:relative;
+    transition:transform .12s;
+  }
+  .cell:active{transform:scale(.92)}
+  .cell svg{width:56%;height:auto;max-height:52%;stroke:var(--soft);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .cell .cell-label{font-size:8.5px;font-weight:700;text-align:center;line-height:1.1;color:var(--soft)}
+  .cell.free{background:linear-gradient(135deg,var(--amber1),var(--amber2))}
+  .cell.free svg{stroke:#fff}
+  .cell.free .cell-label{color:#fff}
+  .cell.found{background:linear-gradient(135deg,var(--green1),var(--green2))}
+  .cell.found svg{stroke:#fff}
+  .cell.found .cell-label{color:#fff}
+  .cell.found::after{
+    content:"";position:absolute;top:5px;right:5px;width:14px;height:14px;border-radius:50%;
+    background:#fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%2315803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>') center/9px no-repeat;
+  }
+  .bingo-reset{margin:20px auto 0;display:block;font-size:14px;font-weight:600;color:var(--soft);padding:10px 18px}
+
+  .confetti{position:fixed;top:-12px;border-radius:3px;z-index:100;pointer-events:none;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+  @media (prefers-reduced-motion: reduce){.confetti{display:none}.cell,.milestone{transition:none}}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;font-size:16px;font-weight:700;
+    padding:14px 22px;border-radius:999px;z-index:110;opacity:0;transition:all .3s;
+    box-shadow:0 8px 24px rgba(36,51,41,.35);white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- What's next ---------- */
+  .stop{
+    background:var(--card);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;
+    box-shadow:0 2px 12px rgba(36,51,41,.06);
+  }
+  .stop-head{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;text-align:left}
+  .stop-num{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    background:#eef2ec;color:var(--green2);
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;
+  }
+  .stop.here .stop-num{background:linear-gradient(135deg,var(--green1),var(--green2));color:#fff}
+  .stop-title{flex:1;font-size:17px;font-weight:700}
+  .stop-you{font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--green1),var(--green2));padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+  .chev{width:20px;height:20px;stroke:var(--soft);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s;flex-shrink:0}
+  .stop.open .chev{transform:rotate(180deg)}
+  .stop-body{display:none;padding:0 18px 18px 66px}
+  .stop.open .stop-body{display:block}
+  .stop-body p{font-size:15.5px;line-height:1.55;margin-bottom:8px}
+  .stop-body .look{font-size:13px;font-weight:700;color:var(--green2);letter-spacing:.03em;margin-bottom:4px}
+  .stop-body ul{list-style:none}
+  .stop-body li{font-size:15.5px;line-height:1.5;padding:3px 0 3px 20px;position:relative}
+  .stop-body li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--green1)}
+
+  /* ---------- How much farther ---------- */
+  .farther-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border-radius:18px;padding:16px;text-align:center;box-shadow:0 2px 10px rgba(36,51,41,.06)}
+  .stat .big{font-size:34px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,var(--blue1),var(--blue2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .small{font-size:13px;font-weight:600;color:var(--soft);margin-top:2px}
+  .trail-map{background:var(--card);border-radius:var(--radius);padding:14px 8px;margin-bottom:16px;box-shadow:0 2px 12px rgba(36,51,41,.06)}
+  .farther-hint{font-size:14px;color:var(--soft);margin:0 6px 12px;line-height:1.5}
+  .cp{
+    width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:9px;
+    box-shadow:0 2px 8px rgba(36,51,41,.06);
+  }
+  .cp .cp-dot{width:16px;height:16px;border-radius:50%;border:3px solid #cbd5cd;flex-shrink:0}
+  .cp.passed .cp-dot{border-color:var(--blue1);background:var(--blue1)}
+  .cp.current .cp-dot{border-color:var(--blue2);background:var(--blue2);box-shadow:0 0 0 5px rgba(109,40,217,.18)}
+  .cp .cp-name{flex:1;font-size:16px;font-weight:700}
+  .cp.passed .cp-name{color:var(--soft);font-weight:600}
+  .cp .cp-mi{font-size:13px;font-weight:700;color:var(--soft)}
+  .cp.current .cp-mi{color:var(--blue2)}
+  .done-banner{
+    border-radius:var(--radius);padding:24px 22px;color:#fff;text-align:center;margin-bottom:16px;
+    background:linear-gradient(135deg,var(--blue1),var(--blue2));
+    box-shadow:0 10px 28px -10px rgba(109,40,217,.5);
+  }
+  .done-banner .big{font-size:24px;font-weight:800}
+  .done-banner .small{font-size:15px;opacity:.9;margin-top:4px}
+
+  /* ---------- Games ---------- */
+  .game{background:var(--card);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:0 2px 12px rgba(36,51,41,.06)}
+  .game-head{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;text-align:left}
+  .game-icon{width:38px;height:38px;border-radius:12px;background:#fdf2f8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .game-icon svg{width:22px;height:22px;stroke:var(--berry2);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .game-title{flex:1;font-size:17px;font-weight:700}
+  .game.open .chev{transform:rotate(180deg)}
+  .game-body{display:none;padding:0 18px 18px 70px}
+  .game.open .game-body{display:block}
+  .game-body ul{list-style:none}
+  .game-body li{font-size:15.5px;line-height:1.5;padding:3px 0 3px 20px;position:relative}
+  .game-body li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--berry1)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <div class="topbar-title" id="topTitle">Shades Day</div>
+</div>
+
+<div class="drawer-scrim" id="scrim"></div>
+<nav class="drawer" id="drawer">
+  <div class="drawer-head">Shades Day</div>
+  <a href="#home"    data-route="home"><span class="dot" style="background:var(--ink)"></span>Home</a>
+  <a href="#plan"    data-route="plan"><span class="dot" style="background:var(--indigo2)"></span>Parking and Plan</a>
+  <a href="#bingo"   data-route="bingo"><span class="dot" style="background:var(--amber2)"></span>Bingo Card</a>
+  <a href="#facts"   data-route="facts"><span class="dot" style="background:var(--teal2)"></span>Fun Facts</a>
+  <a href="#next"    data-route="next"><span class="dot" style="background:var(--green2)"></span>What&rsquo;s Next?</a>
+  <a href="#farther" data-route="farther"><span class="dot" style="background:var(--blue2)"></span>How Much Farther?</a>
+  <a href="#games"   data-route="games"><span class="dot" style="background:var(--berry2)"></span>Trail Games</a>
+</nav>
+
+<!-- ================= HOME ================= -->
+<section class="view" id="home">
+  <div class="park-name">
+    <div class="eyebrow">June, Ellis &amp; James at</div>
+    <h1>Shades State Park</h1>
+  </div>
+  <div class="hub">
+    <a href="#plan" class="g-indigo wide">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 1 8 8c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 8-8z"/></svg></span>
+      <span class="tile-label">Parking and Plan</span>
+    </a>
+    <a href="#bingo" class="g-amber">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg></span>
+      <span class="tile-label">Bingo Card</span>
+    </a>
+    <a href="#facts" class="g-teal">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10.5" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="0.4"/></svg></span>
+      <span class="tile-label">Fun Facts</span>
+    </a>
+    <a href="#next" class="g-green">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M4 20l4-14 4 8 3-5 5 11z"/><path d="M3 21h18"/></svg></span>
+      <span class="tile-label">What&rsquo;s Next?</span>
+    </a>
+    <a href="#farther" class="g-blue">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 4-6 8-7s5 3 8-3"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="9" r="1.6"/></svg></span>
+      <span class="tile-label">How Much Farther?</span>
+    </a>
+    <a href="#games" class="g-berry wide">
+      <span class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r="0.4"/><circle cx="15" cy="9.5" r="0.4"/></svg></span>
+      <span class="tile-label">Trail Games</span>
+    </a>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section class="view" id="plan">
+  <div class="section-head g-indigo">
+    <div class="eyebrow">Everything you need before you go</div>
+    <h1>Parking and Plan</h1>
+  </div>
+
+  <div class="card">
+    <h2>Drive here</h2>
+    <p>Shades State Park, 7751 S. 890 W., Waveland, IN 47989. About 25 minutes past Turkey Run.</p>
+    <p><a class="link" href="https://maps.google.com/?q=7751+S+890+W,+Waveland,+IN+47989">Open in Maps</a></p>
+    <p>Entrance is $7 per car with Indiana plates, paid at the gatehouse.</p>
+  </div>
+
+  <div class="card">
+    <h2>Grab a paper map at the gatehouse</h2>
+    <p>Shades has no nature center. The gatehouse is the only place to get information, and they hand out a good trail map. Take one. Cell service in the ravines is unreliable.</p>
+    <p>Park office: <a class="link" href="tel:17654352810">765-435-2810</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Park in the big lot at the end of the road</h2>
+    <p>Once you are through the gate, follow the main park road all the way to its end. It dead-ends at the large parking lot by the Hickory Shelter. Restrooms and picnic tables are there.</p>
+    <p>Everything in this plan starts and ends at that lot, so there is no moving the car mid-hike.</p>
+  </div>
+
+  <div class="card">
+    <h2>The route: Trail 1, about 1.3 miles</h2>
+    <p>This is the best highlight-per-step trail in the park and it works for June. Walk it in this direction on purpose:</p>
+    <ul>
+      <li>Out to Prospect Point first, while legs are fresh. Flat, and it is the best view in the park</li>
+      <li>Then Inspiration Point</li>
+      <li>Then down the long staircase into the ravine, so you are descending it instead of climbing it</li>
+      <li>Silver Cascade Falls at the bottom</li>
+      <li>Up the ravine creek bed to Devil&rsquo;s Punchbowl</li>
+      <li>Short stair climb out and back to the car</li>
+    </ul>
+    <p>Plan on 90 minutes to 2 hours with three kids, stops included.</p>
+  </div>
+
+  <div class="card">
+    <h2>Wear shoes that can get wet</h2>
+    <p>Part of this trail is the creek bed itself. There is no dry route around it. Old sneakers or water shoes for everybody, and a dry pair in the car for the ride home.</p>
+    <p>The ravines stay cool even on a hot day, so a light layer for June is not a bad idea.</p>
+  </div>
+
+  <div class="card warn">
+    <h2>Two things to check at the gate</h2>
+    <ul>
+      <li>Trails 7 and 8 are closed for damaged trail structures. They are not part of this plan, so it does not affect you</li>
+      <li>If there has been heavy rain, the creek bed sections can be impassable and the stairs get slick. Ask the gate attendant how Trail 1 is looking before you commit</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>If everybody still has legs</h2>
+    <p>Add the easy pond loop. Trails 9 and 6 both start at the pond, run about a half mile each, and are flat and gentle. Good place to end the day and skip rocks.</p>
+    <p>Skip Trail 2. It is rated rugged to very rugged, with a long steep staircase and a streambed climb. Save it for when June is bigger.</p>
+  </div>
+</section>
+
+<!-- ================= BINGO ================= -->
+<section class="view" id="bingo">
+  <div class="section-head g-amber">
+    <div class="eyebrow">Spot it, tap it</div>
+    <h1>Bingo Card</h1>
+  </div>
+
+  <div class="milestones">
+    <div class="milestone" id="ms-5">
+      <span class="m-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span class="m-text">
+        <span class="m-goal">FIND ANY 5</span><br>
+        <span class="m-prize">Everybody picks a trail game</span>
+      </span>
+      <span class="m-count" id="count-5">0 / 5</span>
+    </div>
+    <div class="milestone" id="ms-line">
+      <span class="m-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span class="m-text">
+        <span class="m-goal">GET A BINGO LINE</span><br>
+        <span class="m-prize">Pick a snack</span>
+      </span>
+      <span class="m-count" id="count-line">0 lines</span>
+    </div>
+    <div class="milestone" id="ms-all">
+      <span class="m-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span class="m-text">
+        <span class="m-goal">FIND ALL 24</span><br>
+        <span class="m-prize">Ice cream on the way home</span>
+      </span>
+      <span class="m-count" id="count-all">0 / 24</span>
+    </div>
+  </div>
+
+  <div class="bingo-grid" id="bingoGrid"></div>
+  <button class="bingo-reset" id="bingoReset">Start over</button>
+</section>
+
+<!-- ================= FUN FACTS ================= -->
+<section class="view" id="facts">
+  <div class="section-head g-teal">
+    <div class="eyebrow">Tell these on the trail</div>
+    <h1>Fun Facts</h1>
+  </div>
+  <div class="card fact">
+    <h2>This park used to be called the Shades of Death</h2>
+    <p>That was the old nickname for these woods. Nobody knows the real reason for sure. The best guess is that the ravines were so deep, so dark, and so tangled that nothing would grow here and nobody could farm it. When it opened as a resort they shortened the name to just The Shades.</p>
+  </div>
+  <div class="card fact">
+    <h2>People once came here to drink the water on purpose</h2>
+    <p>In 1886 a group bought this land and opened a health resort. Guests came out to walk the ravines and drink from the natural springs because they believed the spring water would make them healthier.</p>
+  </div>
+  <div class="card fact">
+    <h2>Prospect Point is about 140 feet above the creek</h2>
+    <p>Stand at the railing and look down at Sugar Creek. That is roughly the height of a fourteen-story building straight below you. From up there you cannot see a single road, house, or power line.</p>
+  </div>
+  <div class="card fact">
+    <h2>It is the same creek as Turkey Run</h2>
+    <p>Sugar Creek runs through both parks, and Shades sits upstream. So water that goes past your feet here floats down to Turkey Run and under that bouncy bridge later.</p>
+  </div>
+  <div class="card fact">
+    <h2>Melting glaciers carved these ravines</h2>
+    <p>A giant sheet of ice once sat north of here. When it melted, the rushing water cut down through soft sandstone and left these narrow, mossy, high-walled ravines behind.</p>
+  </div>
+  <div class="card fact">
+    <h2>Part of the trail is not a trail</h2>
+    <p>In the bottom of the ravine, the creek bed is the path. There is no dirt trail down there. You just follow the water between the rock walls, which is why everybody has wet shoes.</p>
+  </div>
+  <div class="card fact">
+    <h2>Shades has some of the darkest skies in Indiana</h2>
+    <p>There are so few lights around the park that astronomy clubs drive out here with telescopes to hold star parties.</p>
+  </div>
+  <div class="card fact">
+    <h2>Next door is Indiana&rsquo;s first nature preserve</h2>
+    <p>Pine Hills, right next to the park, was the first place in Indiana ever set aside as an official nature preserve. It has narrow rock ridges with drop-offs on both sides, including one called the Devil&rsquo;s Backbone.</p>
+  </div>
+  <div class="card fact">
+    <h2>People hid in these ravines a very long time ago</h2>
+    <p>Long before it was a park, people used these steep rock-walled ravines as hiding places when they were in danger. In 1815 surveyors used the springs down in the ravines as landmarks to map the area.</p>
+  </div>
+</section>
+
+<!-- ================= WHAT'S NEXT ================= -->
+<section class="view" id="next">
+  <div class="section-head g-green">
+    <div class="eyebrow">On today&rsquo;s route</div>
+    <h1>What&rsquo;s Next?</h1>
+  </div>
+  <div id="stopsList"></div>
+</section>
+
+<!-- ================= HOW MUCH FARTHER ================= -->
+<section class="view" id="farther">
+  <div class="section-head g-blue">
+    <div class="eyebrow">Tap the last spot you passed</div>
+    <h1>How Much Farther?</h1>
+  </div>
+  <div id="doneBanner" class="done-banner" style="display:none">
+    <div class="big">You made it!</div>
+    <div class="small">Now about that ice cream...</div>
+  </div>
+  <div class="farther-stats" id="fartherStats">
+    <div class="stat"><div class="big" id="milesLeft">1.3</div><div class="small">miles to go</div></div>
+    <div class="stat"><div class="big" id="minsLeft">52</div><div class="small">minutes-ish</div></div>
+  </div>
+  <div class="trail-map">
+    <svg id="mapSvg" viewBox="0 0 340 120" width="100%" height="auto" aria-hidden="true">
+      <defs>
+        <linearGradient id="mapGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#6d28d9"/>
+        </linearGradient>
+      </defs>
+      <path id="mapPathBg" d="M20,40 C60,40 70,25 110,25 C150,25 150,100 195,100 C240,100 235,55 275,55 C305,55 305,90 322,90"
+            fill="none" stroke="#e4e0d4" stroke-width="7" stroke-linecap="round"/>
+      <path id="mapPath" d="M20,40 C60,40 70,25 110,25 C150,25 150,100 195,100 C240,100 235,55 275,55 C305,55 305,90 322,90"
+            fill="none" stroke="url(#mapGrad)" stroke-width="7" stroke-linecap="round"/>
+      <g id="mapDots"></g>
+      <circle id="hiker" r="7" fill="#6d28d9" stroke="#fff" stroke-width="2.5"/>
+    </svg>
+  </div>
+  <p class="farther-hint">Distances are close guesses, not exact. Minutes assume kid speed on rugged trail with plenty of rock-poking stops.</p>
+  <div id="cpList"></div>
+</section>
+
+<!-- ================= TRAIL GAMES ================= -->
+<section class="view" id="games">
+  <div class="section-head g-berry">
+    <div class="eyebrow">For June, Ellis &amp; James</div>
+    <h1>Trail Games</h1>
+  </div>
+  <div id="gamesList"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var store = {
+    get:function(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  /* ---------- router ---------- */
+  var routes = ["home","plan","bingo","facts","next","farther","games"];
+  var titles = {home:"Shades Day", plan:"Parking and Plan", bingo:"Bingo Card", facts:"Fun Facts",
+                next:"What\u2019s Next?", farther:"How Much Farther?", games:"Trail Games"};
+  function route(){
+    var h = (location.hash||"#home").replace("#","");
+    if(routes.indexOf(h)===-1) h="home";
+    routes.forEach(function(r){
+      document.getElementById(r).classList.toggle("active", r===h);
+      var link = document.querySelector('.drawer a[data-route="'+r+'"]');
+      if(link) link.classList.toggle("active", r===h);
+    });
+    document.getElementById("topTitle").textContent = titles[h];
+    document.body.classList.remove("nav-open");
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", route);
+
+  document.getElementById("menuBtn").addEventListener("click", function(){ document.body.classList.toggle("nav-open"); });
+  document.getElementById("scrim").addEventListener("click", function(){ document.body.classList.remove("nav-open"); });
+
+  /* ---------- icons ---------- */
+  var I = {
+    waterfall:'<path d="M4 4h8v4"/><path d="M12 8c0 5 0 8 3 12M9 10c0 4 0 6 2 9M15 8c1 4 1 7 4 11"/>',
+    stairs:'<path d="M3 21h5v-4h5v-4h5V9h4"/>',
+    moss:'<circle cx="7" cy="16" r="4"/><circle cx="13" cy="13" r="4.5"/><circle cx="18" cy="17" r="3"/><path d="M3 21h18"/>',
+    hemlock:'<path d="M12 3L7 10h10z"/><path d="M12 8l-6 8h12z"/><line x1="12" y1="16" x2="12" y2="21"/>',
+    mushroom:'<path d="M4 11c0-5 4-8 8-8s8 3 8 8H4z"/><path d="M9 11c0 5-1 7 0 9h6c1-2 0-4 0-9"/>',
+    crawdad:'<ellipse cx="12" cy="14" rx="3" ry="5"/><path d="M9 10L5 6M5 6v3M5 6h3M15 10l4-4M19 6v3M19 6h-3"/><path d="M10 19l-2 2M14 19l2 2"/>',
+    dragonfly:'<line x1="12" y1="6" x2="12" y2="20"/><circle cx="12" cy="4" r="1.4"/><path d="M12 9c-4-3-8-2-8 1s4 3 8 1M12 9c4-3 8-2 8 1s-4 3-8 1"/>',
+    squirrel:'<circle cx="10" cy="13" r="6"/><circle cx="14.5" cy="8" r="2.5"/><path d="M16 13c4 0 5-3 4-6"/><circle cx="14.9" cy="7.6" r="0.3"/>',
+    web:'<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.4"/>',
+    overlook:'<path d="M2 7v9h6L6 7z"/><path d="M22 7v9h-6l2-9z"/><path d="M3 20c3-1.5 6 1.5 9 0s6 1.5 9 0"/>',
+    cliff:'<path d="M3 21V9l5-4 4 3 4-2 5 4v11z"/><path d="M8 5v16M12 8v13M16 6v15"/>',
+    marker:'<line x1="12" y1="4" x2="12" y2="21"/><rect x="8" y="5" width="8" height="7" rx="1"/>',
+    fox:'<path d="M5 4c-.5 4 1 6 3 7M19 4c.5 4-1 6-3 7M5 4l3 4M19 4l-3 4"/><path d="M8 8c1.5-1 6.5-1 8 0 2 2 2 6-1 8-2 1.3-4 1.3-6 0-3-2-3-6-1-8z"/><circle cx="10.5" cy="12" r="0.4"/><circle cx="13.5" cy="12" r="0.4"/><path d="M12 15v1.6"/>',
+    roots:'<line x1="12" y1="3" x2="12" y2="12"/><path d="M12 12c-3 2-6 2-9 6M12 12c3 2 6 2 9 6M12 12c-1 4-1 6-2 9M12 12c1 4 1 6 2 9"/>',
+    drip:'<path d="M3 8h11c2 0 3 1 3 2"/><path d="M8 11v2.5M12 11v3.5M16 12v2"/><path d="M12 17c0 1.4-1.5 2-1.5 3.2a1.5 1.5 0 0 0 3 0c0-1.2-1.5-1.8-1.5-3.2z"/>',
+    fern:'<path d="M12 21C12 10 14 6 18 3"/><path d="M13 16c-3 0-5-1-6-3M14 12c-2 0-4-1-5-3M15 9c-2 0-3-1-4-2M13.5 14c2 0 4 0 5-2M14.5 10.5c2 0 3.5-.5 4.5-2"/>',
+    log:'<ellipse cx="5" cy="12" rx="2.5" ry="5"/><path d="M5 7h13c1.5 0 3 2 3 5s-1.5 5-3 5H5"/><circle cx="5" cy="12" r="1"/>',
+    hiker:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6l-3 6M12 12l4 2v5M12 9l-4 3M12 9l4 1"/>',
+    acorn:'<path d="M7 9h10c0-3-2.2-5-5-5S7 6 7 9z"/><path d="M8 9c0 5 1.5 8 4 8s4-3 4-8"/><line x1="12" y1="2" x2="12" y2="4"/>',
+    feather:'<path d="M18 3c-8 1-13 7-13 15"/><path d="M18 3c1 6-2 11-7 12-2 .4-4 .4-6 0 1-8 6-11 13-12z"/>',
+    fish:'<path d="M3 12c4-5 10-5 14 0-4 5-10 5-14 0z"/><path d="M17 12l4-4v8z"/><circle cx="7" cy="11" r="0.4"/>',
+    ear:'<path d="M8 20a4 4 0 0 0 4-3c.4-1.6 1-2 2-3a6 6 0 1 0-10-4"/><path d="M8.5 10a3.5 3.5 0 0 1 6-2"/>',
+    track:'<path d="M10 4c-1.6 3-2 7 0 10 1.6-3 1.6-7 0-10z"/><path d="M15 4c-1.6 3-2 7 0 10 1.6-3 1.6-7 0-10z"/><path d="M7 19h11"/>',
+    boot:'<path d="M6 3v10c0 1 1 2 2 2h6l5 3c1 .6 1 3-1 3H6c-2 0-3-1-3-3V3z"/><path d="M6 8h4"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+    tree:'<path d="M12 21v-6"/><path d="M12 15a5 5 0 0 1-5-5 5 5 0 0 1 10 0 5 5 0 0 1-5 5z"/><path d="M9 8l3-3 3 3"/>',
+    green:'<path d="M12 21c0-6 3-10 8-12-1 8-4 11-8 12z"/><path d="M12 21c0-5-2-8-6-10 .8 6 3 9 6 10z"/>'
+  };
+  function svgIcon(key){ return '<svg viewBox="0 0 24 24">'+(I[key]||I.cliff)+'</svg>'; }
+
+  /* ---------- BINGO ---------- */
+  var items = [
+    {id:"falls",   label:"Silver Cascade Falls", icon:"waterfall"},
+    {id:"stairs",  label:"Wooden staircase",     icon:"stairs"},
+    {id:"moss",    label:"Mossy cliff wall",     icon:"moss"},
+    {id:"hemlock", label:"Evergreen in the ravine", icon:"hemlock"},
+    {id:"mushroom",label:"Mushroom",             icon:"mushroom"},
+
+    {id:"crawdad", label:"Crawdad",              icon:"crawdad"},
+    {id:"dragon",  label:"Dragonfly",            icon:"dragonfly"},
+    {id:"squirrel",label:"Squirrel or chipmunk", icon:"squirrel"},
+    {id:"web",     label:"Spider web",           icon:"web"},
+    {id:"creek",   label:"Sugar Creek far below",icon:"overlook"},
+
+    {id:"cliff",   label:"Sandstone cliff",      icon:"cliff"},
+    {id:"marker",  label:"Numbered trail sign",  icon:"marker"},
+    {id:"free",    label:"FREE",                 icon:"fox", free:true},
+    {id:"roots",   label:"Roots like steps",     icon:"roots"},
+    {id:"drip",    label:"Water dripping off rock", icon:"drip"},
+
+    {id:"fern",    label:"Fern",                 icon:"fern"},
+    {id:"log",     label:"Fallen log",           icon:"log"},
+    {id:"hiker",   label:"Hiker says hi",        icon:"hiker"},
+    {id:"acorn",   label:"Acorn",                icon:"acorn"},
+    {id:"feather", label:"Feather",              icon:"feather"},
+
+    {id:"minnow",  label:"Minnow in the creek",  icon:"fish"},
+    {id:"pecker",  label:"Hear a woodpecker",    icon:"ear"},
+    {id:"track",   label:"Animal track",         icon:"track"},
+    {id:"boot",    label:"Muddy shoes",          icon:"boot"},
+    {id:"sun",     label:"Sun through trees",    icon:"sun"}
+  ];
+  var found = store.get("sh-bingo") || {};
+  var awarded = store.get("sh-awards") || {};
+  var grid = document.getElementById("bingoGrid");
+
+  items.forEach(function(it){
+    var b = document.createElement("button");
+    b.className = "cell" + (it.free ? " free" : (found[it.id] ? " found" : ""));
+    b.innerHTML = svgIcon(it.icon) + '<span class="cell-label">'+it.label+'</span>';
+    if(!it.free){
+      b.addEventListener("click", function(){
+        found[it.id] = !found[it.id];
+        if(!found[it.id]) delete found[it.id];
+        b.classList.toggle("found", !!found[it.id]);
+        store.set("sh-bingo", found);
+        checkMilestones(true);
+      });
+    }
+    grid.appendChild(b);
+  });
+
+  function isOn(idx){ return items[idx].free || !!found[items[idx].id]; }
+  function countLines(){
+    var lines = 0, i, j, ok;
+    for(i=0;i<5;i++){ ok=true; for(j=0;j<5;j++) if(!isOn(i*5+j)) ok=false; if(ok) lines++; }
+    for(j=0;j<5;j++){ ok=true; for(i=0;i<5;i++) if(!isOn(i*5+j)) ok=false; if(ok) lines++; }
+    ok=true; for(i=0;i<5;i++) if(!isOn(i*5+i)) ok=false; if(ok) lines++;
+    ok=true; for(i=0;i<5;i++) if(!isOn(i*5+(4-i))) ok=false; if(ok) lines++;
+    return lines;
+  }
+  function checkMilestones(announce){
+    var n = Object.keys(found).length;
+    var lines = countLines();
+    document.getElementById("count-5").textContent = Math.min(n,5) + " / 5";
+    document.getElementById("count-line").textContent = lines + (lines===1?" line":" lines");
+    document.getElementById("count-all").textContent = n + " / 24";
+    document.getElementById("ms-5").classList.toggle("done", n>=5);
+    document.getElementById("ms-line").classList.toggle("done", lines>=1);
+    document.getElementById("ms-all").classList.toggle("done", n>=24);
+    if(announce){
+      if(n>=5 && !awarded.five){ awarded.five=true; celebrate("5 found! Pick a trail game"); }
+      if(lines>=1 && !awarded.line){ awarded.line=true; celebrate("BINGO! Pick a snack"); }
+      if(n>=24 && !awarded.all){ awarded.all=true; celebrate("You found them ALL! Ice cream time"); }
+      store.set("sh-awards", awarded);
+    }
+  }
+  checkMilestones(false);
+
+  document.getElementById("bingoReset").addEventListener("click", function(){
+    if(!confirm("Clear the whole card?")) return;
+    found = {}; awarded = {};
+    store.set("sh-bingo", found); store.set("sh-awards", awarded);
+    Array.prototype.forEach.call(grid.children, function(c){ c.classList.remove("found"); });
+    checkMilestones(false);
+  });
+
+  var toastTimer = null;
+  function celebrate(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+    var colors = ["#f59e0b","#22c55e","#3b82f6","#ec4899","#14b8a6","#ea580c"];
+    for(var i=0;i<36;i++){
+      var c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = (Math.random()*100)+"vw";
+      c.style.width = c.style.height = (6+Math.random()*7)+"px";
+      c.style.background = colors[i%colors.length];
+      c.style.animationDelay = (Math.random()*0.5)+"s";
+      c.style.animationDuration = (1.2+Math.random()*0.9)+"s";
+      document.body.appendChild(c);
+      setTimeout(function(el){ return function(){ el.remove(); }; }(c), 2600);
+    }
+  }
+
+  /* ---------- CHECKPOINTS ---------- */
+  var TOTAL_MI = 1.3;
+  var PACE_MIN_PER_MI = 40;
+  var stops = [
+    { name:"Start: the big parking lot", mi:0.0,
+      about:"The lot at the very end of the park road, by the Hickory Shelter. Restrooms are here, so this is the last easy stop. Look for the Trail 1 sign and head out toward the points.",
+      look:["The trail map sign, so everybody knows the plan","Your first numbered trail sign"] },
+    { name:"Prospect Point", mi:0.3,
+      about:"The best view in the park, and it is flat getting there. You are standing about 140 feet above Sugar Creek, right at the end of the ridge. No roads, no houses, nothing but trees and water.",
+      look:["Sugar Creek way down below","Canoes or kayaks, if anyone is paddling","How quiet it gets up here"] },
+    { name:"Inspiration Point", mi:0.45,
+      about:"A second overlook a little farther along. In summer the trees block most of the view, so it is more about the walk between the two points than the view itself.",
+      look:["Tall straight beech and tulip trees","The ravine dropping away beside the trail"] },
+    { name:"Top of the long staircase", mi:0.55,
+      about:"Here is where the trail turns down into the ravine. It is a long, steep wooden staircase, and going down it is much easier than coming up. Hold the rail, one at a time, no racing.",
+      look:["How far down the stairs go","Cool air rising up out of the ravine"] },
+    { name:"Silver Cascade Falls", mi:0.7,
+      about:"A tall, thin waterfall spilling down the rock at the bottom of the stairs. There is a spot where you can stand partway up beside it with water cascading above you and below you.",
+      look:["Water sliding down the rock face instead of falling straight","Bright green moss where the spray lands","How much colder it feels right here"] },
+    { name:"The ravine creek bed", mi:0.85,
+      about:"This is the part everybody remembers. There is no dirt trail down here. The creek bed is the trail, so you walk right up the middle between sandstone walls. Wet shoes are the plan, not a problem.",
+      look:["Crawdads and minnows in the still pools","Holes and pockets worn into the rock walls","Water dripping straight off the cliffs"] },
+    { name:"Devil's Punchbowl", mi:1.0,
+      about:"A deep, dark, mossy bowl of rock where the ravine narrows down tight. It stays dim and cool in here even at noon. This is the spookiest and best spot in the park.",
+      look:["The walls closing in overhead","Ferns growing straight out of the rock","Your echo, this is the place to test it"] },
+    { name:"Up out of the ravine", mi:1.15,
+      about:"A set of wooden stairs climbs out of the Punchbowl. This is the only real climb of the day and it is short. Count the steps on the way up.",
+      look:["Anything still left on the bingo card","One last look back down into the ravine"] },
+    { name:"Finish: back at the car", mi:1.3,
+      about:"Done. Dry shoes, count up the bingo squares, and see who earned what.",
+      look:["Ice cream, if the whole card is full"] }
+  ];
+
+  var cpIndex = store.get("sh-checkpoint");
+  if(typeof cpIndex !== "number") cpIndex = 0;
+
+  var stopsList = document.getElementById("stopsList");
+  function renderStops(){
+    stopsList.innerHTML = "";
+    stops.forEach(function(s, i){
+      var d = document.createElement("div");
+      d.className = "stop" + (i===cpIndex ? " here open" : "") + (i===cpIndex+1 ? " open" : "");
+      d.innerHTML =
+        '<button class="stop-head">'+
+          '<span class="stop-num">'+(i+1)+'</span>'+
+          '<span class="stop-title">'+s.name+'</span>'+
+          (i===cpIndex ? '<span class="stop-you">YOU ARE HERE</span>' : '')+
+          '<svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'+
+        '</button>'+
+        '<div class="stop-body">'+
+          '<p>'+s.about+'</p>'+
+          '<div class="look">LOOK FOR</div>'+
+          '<ul>'+ s.look.map(function(x){return '<li>'+x+'</li>';}).join("") +'</ul>'+
+        '</div>';
+      d.querySelector(".stop-head").addEventListener("click", function(){ d.classList.toggle("open"); });
+      stopsList.appendChild(d);
+    });
+  }
+
+  var cpList = document.getElementById("cpList");
+  var mapPath = document.getElementById("mapPath");
+  var mapPathBg = document.getElementById("mapPathBg");
+  var hiker = document.getElementById("hiker");
+  var mapDots = document.getElementById("mapDots");
+  var pathLen = mapPath.getTotalLength();
+  mapPath.style.strokeDasharray = pathLen;
+
+  stops.forEach(function(s){
+    var pt = mapPathBg.getPointAtLength((s.mi/TOTAL_MI)*pathLen);
+    var c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",pt.x); c.setAttribute("cy",pt.y); c.setAttribute("r",4);
+    c.setAttribute("fill","#fff"); c.setAttribute("stroke","#cbd5cd"); c.setAttribute("stroke-width","2");
+    mapDots.appendChild(c);
+  });
+
+  function renderFarther(){
+    var frac = stops[cpIndex].mi / TOTAL_MI;
+    mapPath.style.strokeDashoffset = pathLen*(1-frac);
+    var pt = mapPath.getPointAtLength(pathLen*frac);
+    hiker.setAttribute("cx",pt.x); hiker.setAttribute("cy",pt.y);
+
+    var left = Math.max(0, TOTAL_MI - stops[cpIndex].mi);
+    var done = cpIndex >= stops.length-1;
+    document.getElementById("milesLeft").textContent = left.toFixed(1);
+    document.getElementById("minsLeft").textContent = Math.round(left*PACE_MIN_PER_MI);
+    document.getElementById("doneBanner").style.display = done ? "block" : "none";
+    document.getElementById("fartherStats").style.display = done ? "none" : "grid";
+
+    cpList.innerHTML = "";
+    stops.forEach(function(s,i){
+      var b = document.createElement("button");
+      b.className = "cp" + (i<cpIndex ? " passed" : "") + (i===cpIndex ? " current" : "");
+      b.innerHTML = '<span class="cp-dot"></span><span class="cp-name">'+s.name+'</span><span class="cp-mi">'+
+        (i===cpIndex ? "you are here" : s.mi.toFixed(1)+" mi") + '</span>';
+      b.addEventListener("click", function(){
+        cpIndex = i;
+        store.set("sh-checkpoint", cpIndex);
+        renderFarther(); renderStops();
+      });
+      cpList.appendChild(b);
+    });
+  }
+
+  renderStops();
+  renderFarther();
+
+  /* ---------- TRAIL GAMES ---------- */
+  var games = [
+    { name:"Echo Test", icon:"ear",
+      how:["Save this one for the Devil's Punchbowl, the walls there are perfect","One person makes a short call, everybody listens for it to come back","Take turns. Whose echo lasts longest?"] },
+    { name:"Five Greens", icon:"green",
+      how:["The park is named Shades, so find five different shades of green","Moss, fern, leaf, algae in the creek, and one more","Point them out, no picking"] },
+    { name:"Stair Guess", icon:"stairs",
+      how:["Before each staircase, everybody guesses how many steps","Count out loud on the way","Closest guess picks the next game"] },
+    { name:"Crawdad Watch", icon:"crawdad",
+      how:["Find a still pool in the creek bed and everybody freezes","Wait quietly and watch the bottom for something moving","First to spot a crawdad or minnow wins. Look, do not grab"] },
+    { name:"Freeze and Count", icon:"dragonfly",
+      how:["Everybody stops, totally silent, for 30 seconds","Count every different sound you hear","Play once up on the ridge and once down in the ravine and compare"] },
+    { name:"Rock Detective", icon:"cliff",
+      how:["The cliff walls are full of holes, pockets, and shapes","Find one that looks like an animal or a face","Everybody votes on the best find of the day"] },
+    { name:"Tree Hug Measure", icon:"tree",
+      how:["Find the biggest tree you can and hug it with arms out","Count how many kids it takes to reach all the way around","Try to beat your record later on the trail"] },
+    { name:"Trail Leader", icon:"hiker",
+      how:["Each kid gets a turn at the front of the line","The leader calls out every root, rock, and slick spot for the group","Leader switches at each numbered stop"] }
+  ];
+  var gamesList = document.getElementById("gamesList");
+  games.forEach(function(g){
+    var d = document.createElement("div");
+    d.className = "game";
+    d.innerHTML =
+      '<button class="game-head">'+
+        '<span class="game-icon">'+svgIcon(g.icon)+'</span>'+
+        '<span class="game-title">'+g.name+'</span>'+
+        '<svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'+
+      '</button>'+
+      '<div class="game-body"><ul>'+ g.how.map(function(x){return '<li>'+x+'</li>';}).join("") +'</ul></div>';
+    d.querySelector(".game-head").addEventListener("click", function(){ d.classList.toggle("open"); });
+    gamesList.appendChild(d);
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>
